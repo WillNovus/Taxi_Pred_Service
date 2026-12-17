@@ -197,7 +197,10 @@ def transform_ts_data_into_features_and_target(
     that we can use to train Supervised ML models.
     """
 
-    assert set(ts_data.columns) == {'pickup_hour', 'rides', 'pickup_location_id', 'pickup_ts'}
+    # extra columns (e.g. `pickup_ts` from the feature store) are allowed and ignored
+    required_columns = {'pickup_hour', 'rides', 'pickup_location_id'}
+    missing_columns = required_columns - set(ts_data.columns)
+    assert not missing_columns, f'ts_data is missing columns: {missing_columns}'
 
     location_ids = ts_data['pickup_location_id'].unique()
     features = pd.DataFrame()
