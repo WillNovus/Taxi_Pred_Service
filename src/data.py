@@ -143,7 +143,7 @@ def add_missing_slots(ts_data: pd.DataFrame) -> pd.DataFrame:
 
     full_range = pd.date_range(ts_data['pickup_hour'].min(),
                                ts_data['pickup_hour'].max(),
-                               freq = 'H')
+                               freq='h')
     output = pd.DataFrame()
     for location_id in tqdm(location_ids):
 
@@ -178,7 +178,7 @@ def transform_raw_data_into_ts_data(
 ) -> pd.DataFrame:
     """"""
     #sum rides per location and pickup_hour
-    rides['pickup_hour'] = rides['pickup_datetime'].dt.floor('H')
+    rides['pickup_hour'] = rides['pickup_datetime'].dt.floor('h')
     agg_rides = rides.groupby(['pickup_hour','pickup_location_id']).size().reset_index()
     agg_rides.rename(columns={0:'rides'}, inplace= True)
 

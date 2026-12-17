@@ -11,7 +11,7 @@ from src.monitoring import load_predictions_and_actual_values_from_store
 st.set_page_config(layout="wide")
 
 # title
-current_date = pd.to_datetime(datetime.utcnow()).floor('H')
+current_date = pd.to_datetime(datetime.utcnow()).floor('h')
 st.title(f'Monitoring dashboard 🔎')
 
 progress_bar = st.sidebar.header('⚙️ Working Progress')
@@ -19,7 +19,7 @@ progress_bar = st.sidebar.progress(0)
 N_STEPS = 3
 
 
-@st.experimental_memo
+@st.cache_data
 def _load_predictions_and_actuals_from_store(
     from_date: datetime,
     to_date: datetime

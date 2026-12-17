@@ -59,7 +59,7 @@ if __name__ == '__main__':
 
     # list of datetimes we wanna backfill
     date_times_to_backfill = pd.date_range(
-        args.from_datetime, args.to_datetime, freq='H')
+        args.from_datetime, args.to_datetime, freq='h')
     
     for current_date in date_times_to_backfill:
         print(current_date)
