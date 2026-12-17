@@ -143,7 +143,7 @@ def add_missing_slots(ts_data: pd.DataFrame) -> pd.DataFrame:
 
     full_range = pd.date_range(ts_data['pickup_hour'].min(),
                                ts_data['pickup_hour'].max(),
-                               freq = 'H')
+                               freq='h')
     output = pd.DataFrame()
     for location_id in tqdm(location_ids):
 
@@ -178,7 +178,7 @@ def transform_raw_data_into_ts_data(
 ) -> pd.DataFrame:
     """"""
     #sum rides per location and pickup_hour
-    rides['pickup_hour'] = rides['pickup_datetime'].dt.floor('H')
+    rides['pickup_hour'] = rides['pickup_datetime'].dt.floor('h')
     agg_rides = rides.groupby(['pickup_hour','pickup_location_id']).size().reset_index()
     agg_rides.rename(columns={0:'rides'}, inplace= True)
 
@@ -197,7 +197,10 @@ def transform_ts_data_into_features_and_target(
     that we can use to train Supervised ML models.
     """
 
-    assert set(ts_data.columns) == {'pickup_hour', 'rides', 'pickup_location_id', 'pickup_ts'}
+    # extra columns (e.g. `pickup_ts` from the feature store) are allowed and ignored
+    required_columns = {'pickup_hour', 'rides', 'pickup_location_id'}
+    missing_columns = required_columns - set(ts_data.columns)
+    assert not missing_columns, f'ts_data is missing columns: {missing_columns}'
 
     location_ids = ts_data['pickup_location_id'].unique()
     features = pd.DataFrame()

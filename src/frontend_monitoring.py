@@ -11,15 +11,19 @@ from src.monitoring import load_predictions_and_actual_values_from_store
 st.set_page_config(layout="wide")
 
 # title
-current_date = pd.to_datetime(datetime.utcnow()).floor('H')
+current_date = pd.to_datetime(datetime.utcnow()).floor('h')
+# the inference pipeline writes predictions for the current hour minus 365 days,
+# so monitoring looks at the same backdated window (as src/frontend.py does)
+_current_date = current_date - timedelta(days=365)
 st.title(f'Monitoring dashboard 🔎')
+st.header(f'30 days up to {_current_date} UTC')
 
 progress_bar = st.sidebar.header('⚙️ Working Progress')
 progress_bar = st.sidebar.progress(0)
 N_STEPS = 3
 
 
-@st.experimental_memo
+@st.cache_data
 def _load_predictions_and_actuals_from_store(
     from_date: datetime,
     to_date: datetime
@@ -46,11 +50,18 @@ def _load_predictions_and_actuals_from_store(
 with st.spinner(text="Fetching model predictions and actual values from the store"):
     
     monitoring_df = _load_predictions_and_actuals_from_store(
-        from_date=current_date - timedelta(days=30),
-        to_date=current_date
+        from_date=_current_date - timedelta(days=30),
+        to_date=_current_date
     )
     st.sidebar.write('✅ Model predictions and actual values arrived')
     progress_bar.progress(1/N_STEPS)
+
+if monitoring_df.empty:
+    st.warning(
+        'No predictions with matching actual values in this window. '
+        'Is the inference pipeline running, or run scripts/backfill_inference.py?'
+    )
+    st.stop()
 
 
 with st.spinner(text="Plotting aggregate MAE hour-by-hour"):

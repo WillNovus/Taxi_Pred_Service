@@ -1,5 +1,4 @@
 
-import hsfs
 import hopsworks
 from src.config import FeatureGroupConfig, FeatureViewConfig
 import src.config as config
@@ -8,12 +7,8 @@ from src.logger import get_logger
 logger = get_logger()
 
 
-def get_feature_store() -> hsfs.feature_store.FeatureStore:
-    """Connects to Hopsworks and returns a pointer to the feature store
-
-    Returns:
-        hsfs.feature_store.FeatureStore: pointer to the feature store
-    """
+def get_feature_store():
+    """Connects to Hopsworks and returns a pointer to the feature store."""
     project = hopsworks.login(
         project=config.HOPSWORKS_PROJECT_NAME,
         api_key_value=config.HOPSWORKS_API_KEY,
@@ -21,19 +16,8 @@ def get_feature_store() -> hsfs.feature_store.FeatureStore:
     return project.get_feature_store()
 
 
-def get_or_create_feature_group(
-    feature_group_metadata: FeatureGroupConfig
-) -> hsfs.feature_group.FeatureGroup:
-    """Connects to the feature store and returns a pointer to the given
-    feature group `name`
-
-    Args:
-        name (str): name of the feature group
-        version (Optional[int], optional): _description_. Defaults to 1.
-
-    Returns:
-        hsfs.feature_group.FeatureGroup: pointer to the feature group
-    """
+def get_or_create_feature_group(feature_group_metadata: FeatureGroupConfig):
+    """Connects to the feature store and returns a pointer to the given feature group."""
     return get_feature_store().get_or_create_feature_group(
         name=feature_group_metadata.name,
         version=feature_group_metadata.version,
@@ -43,12 +27,8 @@ def get_or_create_feature_group(
         online_enabled=feature_group_metadata.online_enabled
     )
 
-def get_or_create_feature_view(
-    feature_view_metadata: FeatureViewConfig
-) -> hsfs.feature_view.FeatureView:
-    """"""
-
-    # get pointer to the feature store
+def get_or_create_feature_view(feature_view_metadata: FeatureViewConfig):
+    """Connects to the feature store and returns (or creates) the requested feature view."""
     feature_store = get_feature_store()
 
     # get pointer to the feature group

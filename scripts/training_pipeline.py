@@ -46,9 +46,14 @@ def fetch_features_and_targets_from_store(
     ts_data, _ = feature_view.training_data(
         description='Time-series hourly taxi rides',
     )
-    from_ts = int(from_date.timestamp())
-    to_ts = int(to_date.timestamp())
+    # `pickup_ts` is stored in Unix milliseconds, so the bounds must be too
+    from_ts = int(from_date.timestamp() * 1000)
+    to_ts = int(to_date.timestamp() * 1000)
     ts_data = ts_data[ts_data['pickup_ts'].between(from_ts, to_ts)]
+
+    # make sure `pickup_hour` is UTC aware, so it can be compared with the
+    # (UTC aware) train/test cutoff date
+    ts_data['pickup_hour'] = pd.to_datetime(ts_data['pickup_hour'], utc=True)
 
     # sort by pickup_location_id and pickup_hour in ascending order
     ts_data.sort_values(by=['pickup_location_id', 'pickup_hour'], inplace=True)

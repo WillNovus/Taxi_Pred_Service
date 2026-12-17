@@ -17,7 +17,7 @@ from src.logger import get_logger
 logger = get_logger()
 
 def inference(
-    current_date: Optional[pd.Timestamp] = pd.to_datetime(datetime.utcnow()).floor('H') - timedelta(days=365),
+    current_date: Optional[pd.Timestamp] = pd.to_datetime(datetime.utcnow()).floor('h') - timedelta(days=365),
 ) -> None:
     """"""
     logger.info(f'Running inference pipeline for {current_date}')

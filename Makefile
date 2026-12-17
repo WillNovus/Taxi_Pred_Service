@@ -1,25 +1,29 @@
-.PHONE: requirements features
+.PHONY: sync features training inference frontend monitoring test
 
-# Generate a requirements.txt file from pyproject.toml if you work with Poetry
-requirements:
-	python -m pip install --upgrade pip
-	pip-compile -o requirements.txt pyproject.toml --resolver=backtracking
+# Install / update all dependencies from uv.lock
+sync:
+	uv sync
 
 # generates a new batch of features and stores them in the feature store
 features:
-	poetry run python scripts/feature_pipeline.py
+	uv run python scripts/feature_pipeline.py
 
 # trains a new model and stores it in the model registry
 training:
-	poetry run python scripts/training_pipeline.py
+	uv run python scripts/training_pipeline.py
 
 # generates predictions and stores them in the feature store
 inference:
-	poetry run python scripts/inference_pipeline.py
+	uv run python scripts/inference_pipeline.py
 
-# starts the streamlit app
+# starts the live prediction dashboard
 frontend:
-	poetry run streamlit run src/frontend.py
+	uv run streamlit run src/frontend.py
 
+# starts the monitoring dashboard
 monitoring:
-	poetry run streamlit run src/frontend_monitoring.py
+	uv run streamlit run src/frontend_monitoring.py
+
+# runs import health checks and deprecation audit (no API keys required)
+test:
+	uv run pytest tests/test_imports.py
